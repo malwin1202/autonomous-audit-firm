@@ -1,0 +1,29 @@
+{
+  "name": "Sample Services Ltd",
+  "client": {
+    "client_name": "Sample Services Ltd",
+    "year_end": "2025-12-31",
+    "framework": "IFRS Accounting Standards",
+    "currency": "USD",
+    "partner_name": "Malwin T'ng Ming Wei",
+    "industry": "Services"
+  },
+  "acceptance": {"right_to_process": true, "demo_workspace_ack": true, "independence_considered": true},
+  "files": ["Sample_TB_2025.csv", "Sample_Notes_2025.txt"],
+  "checks": [
+    {"path": "statements.available", "truthy": true},
+    {"path": "statements.pl.revenue", "equals": 50000},
+    {"path": "statements.pl.profit_before_tax", "equals": 30000},
+    {"path": "statements.pl.profit_for_year", "equals": 30000},
+    {"path": "statements.sfp.assets.total", "equals": 90000},
+    {"path": "statements.sfp.equity.total", "equals": 90000},
+    {"path": "materiality.overall", "equals": 500},
+    {"path": "derived_inputs.statutory_tax_rate.status", "equals": "auto_derived"},
+    {"path": "derived_inputs.statutory_tax_rate.value", "equals": 20},
+    {"path": "tax_reconciliation.expected_tax", "equals": 6000},
+    {"path": "tax_reconciliation.difference", "equals": -6000},
+    {"path": "input_requirements.counts.auto_derived", "equals": 1},
+    {"path": "input_requirements.counts.missing", "equals": 6},
+    {"path": "input_requirements.missing_keys", "contains": "judgements_estimates"}
+  ]
+}

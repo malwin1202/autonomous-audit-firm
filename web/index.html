@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: BUSL-1.1 -->
+<!-- Copyright (c) 2027 Malwin T'ng Ming Wei -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Partner Command Center · Autonomous Audit Firm</title>
+  <meta name="description" content="Autonomous Audit Firm — Partner Command Center. ISA-first audit working file for a synthetic engagement: 43 working papers (21 FSLI workpapers), 179 audit procedures, 39-standard ISA methodology map, 35-standard IFRS compliance checklist, IFRS statements and a human partner decision gate.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Cpath d='M16 46 25 16h6l9 30h-6l-2-7H24l-2 7zm9-12h5l-2.5-9z' fill='%23ffffff'/%3E%3Ccircle cx='46' cy='22' r='5' fill='%2393c5fd'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Workspace navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="32" height="32">
+            <rect width="32" height="32" rx="8" fill="#1d4ed8"/>
+            <path d="M9 23 14.4 9h3.2L23 23h-3.4l-.9-2.9h-5L12.8 23H9zm4.6-5.6h3.7L15.4 11l-1.8 6.4z" fill="#ffffff"/>
+            <circle cx="24" cy="9" r="2.4" fill="#93c5fd"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">Autonomous Audit Firm</div>
+          <div class="brand-sub">Assurance workspace</div>
+        </div>
+      </div>
+
+      <a class="side-home-link" href="/">← All engagements</a>
+      <div class="side-engagement" id="side-engagement"></div>
+
+      <nav class="nav" id="nav" aria-label="Engagement sections"></nav>
+
+      <div class="side-foot">
+        <div class="side-boundary">Synthetic data only · Not a real audit · L4 human gate</div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="crumb">
+            <span>Partner Command Center</span>
+            <span class="crumb-sep">/</span>
+            <strong id="topbar-section">Engagement Overview</strong>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <span class="env-badge" title="All client data is fictional and generated deterministically">Synthetic data</span>
+          <label class="select-wrap" for="engagement-select">
+            <span class="sr-only">Engagement</span>
+            <select id="engagement-select" class="select" title="Select engagement"></select>
+          </label>
+          <button id="btn-run" class="btn btn-primary" type="button" title="Run pending audit stages">
+            <span class="btn-icon" id="btn-run-icon">▶</span><span id="btn-run-label">Run audit stages</span>
+          </button>
+          <button id="btn-reset" class="btn btn-ghost" type="button" title="Delete this synthetic engagement and regenerate it">Reset</button>
+        </div>
+      </header>
+
+      <main class="content" id="layout">
+        <div id="empty-state" class="empty-state hidden"></div>
+
+        <div id="workspace-content" class="workspace-content">
+          <div id="overview-header">
+            <div id="engagement-banner"></div>
+            <div id="kpi-grid" class="kpi-grid"></div>
+          </div>
+          <div id="tab-content" class="tab-content">
+            <div class="loading-block"><span class="spinner">◌</span> Loading engagement…</div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="drawer" class="drawer hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Detail panel">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-eyebrow" id="drawer-eyebrow"></div>
+        <h2 class="drawer-title" id="drawer-title"></h2>
+      </div>
+      <button class="drawer-close" type="button" onclick="App.closeDrawer()" aria-label="Close detail panel">✕</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

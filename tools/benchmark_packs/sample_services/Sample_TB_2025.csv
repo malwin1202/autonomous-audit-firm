@@ -1,0 +1,6 @@
+account_code,account_name,account_type,debit,credit
+1000,Cash and bank,Asset,90000,0
+3000,Share capital,Equity,0,60000
+4000,Revenue,Revenue,0,50000
+6000,Operating expenses,Expense,20000,0
+Total,,,110000,110000

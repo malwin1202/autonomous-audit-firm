@@ -1,0 +1,26 @@
+name: Public copy watch (GitHub code search)
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"   # weekly on Monday 06:00 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write           # opens a report issue assigned to the repository owner
+
+jobs:
+  copy-watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Search GitHub public code for distinctive project markers
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          # Optional: override with newline-separated markers in a repository variable.
+          COPY_WATCH_MARKERS: ${{ vars.COPY_WATCH_MARKERS }}
+        run: python .github/scripts/copy_watch.py

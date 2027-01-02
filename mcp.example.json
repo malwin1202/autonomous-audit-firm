@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "autonomous-audit-firm": {
+      "command": "python",
+      "args": ["-m", "app.mcp_server"],
+      "cwd": "D:/Projects/autonomous-audit-firm",
+      "env": {
+        "PYTHONIOENCODING": "utf-8",
+        "AAF_DB_PATH": "D:/Projects/autonomous-audit-firm/data/audit_firm.db"
+      }
+    }
+  }
+}

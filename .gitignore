@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local runtime state (rebuild with: python run_pipeline.py --reset)
+data/audit_firm.db
+data/audit_firm.db-*
+# Synthetic client source files are generated locally per engagement with system seeds
+data/synthetic/
+data/engagements/
+# Local real-client upload blobs (never commit client files)
+data/uploads/
+data/audit.db
+data/.platform.pid
+data/platform.log
+# Per-machine opt-in local AI adapter settings (OCR / Ollama) - not shared between machines
+data/local_ai.json
+data/.ollama.pid
+# Locally bundled runtimes (OCR engine, etc.) - per-machine, not committed
+runtime/
+
+# Generated deliverables (rebuild with the pipeline)
+artifacts/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Secrets - never commit
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# Local uploads / exports
+data/uploads/
+exports/

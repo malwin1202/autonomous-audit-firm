@@ -1,0 +1,27 @@
+name: Impersonation scan
+
+on:
+  schedule:
+    - cron: "0 7 * * *"   # daily at 07:00 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write           # required to open the evidence report issue
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      # Repo Impersonation Monitor v0.1.0 (alpha, pinned immutable release).
+      # It proposes candidate impersonating repos and opens a report issue for a human to review.
+      - name: Scan for repos impersonating this project
+        uses: markhinderliter/repo-impersonation-monitor@v0.1.0
+        with:
+          # Change this if the public GitHub repository is renamed.
+          project-name: autonomous-audit-firm
+          # project-repo defaults to the current repository.
+          # Known-good mirrors/forks can be listed here, one per line:
+          # allowlist: |
+          #   trusted-mirror/autonomous-audit-firm
+          min-tier: HIGH

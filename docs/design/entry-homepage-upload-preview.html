@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: BUSL-1.1 -->
+<!-- Copyright (c) 2027 Malwin T'ng Ming Wei -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design preview — Clients &amp; Engagements + New engagement wizard</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #eaf4ff;
+  --surface: #ffffff;
+  --surface-2: #f3f9ff;
+  --surface-3: #e4effc;
+  --border: #d3e3f5;
+  --border-strong: #b3cbe6;
+  --text: #16243a;
+  --text-2: #3c4d64;
+  --muted: #5f7188;
+  --primary: #1f4f8f;
+  --primary-hover: #183f75;
+  --primary-soft: #e3eefb;
+  --primary-border: #b3cdea;
+  --green: #2c6a4b;
+  --green-bg: #eaf3ec;
+  --green-border: #b4d4bf;
+  --amber: #8f5a14;
+  --amber-bg: #fbf3e0;
+  --amber-border: #e6cf9c;
+  --red: #9b2f2a;
+  --red-bg: #faeeeb;
+  --red-border: #e8bdb4;
+  --mono: "Cascadia Mono", Consolas, "Liberation Mono", Menlo, monospace;
+  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --shadow-sm: 0 1px 2px rgba(20, 52, 96, .06);
+  --shadow-md: 0 10px 28px rgba(20, 52, 96, .11);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 420px at 85% -8%, rgba(96, 165, 250, .16), transparent 62%),
+    radial-gradient(900px 380px at 0% 100%, rgba(31, 79, 143, .07), transparent 60%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { margin: 0; font-family: var(--serif); letter-spacing: -.01em; }
+p { margin: 0; }
+a { color: var(--primary); }
+button { font: inherit; cursor: pointer; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.nowrap { white-space: nowrap; }
+
+/* top bar */
+.topbar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 12px 26px;
+  background: rgba(255, 255, 255, .92);
+  border-bottom: 1px solid var(--border-strong);
+  backdrop-filter: saturate(1.1) blur(6px);
+  position: sticky; top: 0; z-index: 20;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.mark {
+  width: 34px; height: 34px; border-radius: 9px; background: #1d4ed8; color: #fff;
+  display: grid; place-items: center; font-weight: 800; font-size: 17px; position: relative;
+  box-shadow: 0 2px 6px rgba(29, 78, 216, .28);
+}
+.mark::after { content: ""; position: absolute; right: 4px; top: 4px; width: 5px; height: 5px; border-radius: 50%; background: #93c5fd; }
+.brand-title { font-weight: 750; font-size: 14px; letter-spacing: 0; font-family: var(--font); }
+.brand-sub { font-size: 8.5px; letter-spacing: .12em; font-weight: 700; color: var(--muted); }
+.design-tag {
+  font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  padding: 3px 9px; border-radius: 999px; border: 1px solid var(--primary-border);
+  background: var(--primary-soft); color: var(--primary); white-space: nowrap;
+}
+.spacer { flex: 1; }
+.privacy {
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  font-size: 11px; font-weight: 650; color: var(--green);
+  background: var(--green-bg); border: 1px solid var(--green-border); border-radius: 999px; padding: 4px 10px;
+}
+.privacy::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+.btn {
+  border: 1px solid var(--border-strong); background: #fff; color: var(--text-2);
+  border-radius: 8px; padding: 7px 13px; font-size: 12px; font-weight: 650; white-space: nowrap;
+  transition: background .12s, border-color .12s;
+}
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn.primary:hover { background: var(--primary-hover); }
+.btn.small { padding: 5px 10px; font-size: 11px; }
+.btn.link { border: 0; background: transparent; color: var(--primary); padding: 0; font-weight: 650; }
+.btn.ghost { background: transparent; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* design notice + screen switcher */
+.notice {
+  margin: 14px 26px 0; padding: 9px 13px; border-radius: 9px;
+  border: 1px solid var(--primary-border); background: #f6faff; color: var(--text-2);
+  font-size: 11.5px; line-height: 1.55;
+}
+.notice b { color: var(--primary); }
+.screens {
+  display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 26px 0;
+}
+.screen-tab {
+  border: 1px solid var(--border); background: rgba(255, 255, 255, .7); color: var(--text-2);
+  border-radius: 999px; padding: 5px 12px; font-size: 11.5px; font-weight: 650;
+}
+.screen-tab:hover { background: #fff; }
+.screen-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+/* layout */
+.wrap { max-width: 1220px; margin: 0 auto; padding: 20px 26px 46px; }
+.screen { display: none; }
+.screen.active { display: block; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; }
+.eyebrow { font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.page-head h1 { font-size: 30px; font-weight: 700; color: var(--text); }
+.page-head .sub { color: var(--text-2); margin-top: 5px; max-width: 720px; font-size: 12.5px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 16px 18px; box-shadow: 0 1px 2px rgba(20, 52, 96, .04), 0 8px 22px -18px rgba(20, 52, 96, .35);
+}
+.card + .card { margin-top: 14px; }
+.card-title { font-size: 16px; font-weight: 700; color: var(--text); }
+.card-sub { color: var(--muted); font-size: 11.5px; line-height: 1.55; margin-top: 3px; }
+.card-kicker { font-size: 9.6px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.split { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.split.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.split.narrow-right { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
+@media (max-width: 900px) { .split, .split.even, .split.narrow-right { grid-template-columns: 1fr; } }
+
+/* chips / pills */
+.chip {
+  display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+  font-size: 10.5px; font-weight: 700; border-radius: 999px; padding: 2px 8px;
+  border: 1px solid var(--border); background: var(--surface-3); color: var(--text-2);
+}
+.chip.blue { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
+.chip.green { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+.chip.amber { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
+.chip.red { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+.chip.gold { background: #f6f1e2; border-color: #e6d9b6; color: #75551a; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+
+/* demo banner */
+.demo-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  border: 1px dashed var(--primary-border); background: linear-gradient(90deg, #f4f9ff, #ffffff);
+  border-radius: 11px; padding: 11px 14px; margin-bottom: 16px;
+}
+.demo-banner .ttl { font-weight: 700; color: var(--text); font-size: 12.5px; }
+.demo-banner .sub { color: var(--muted); font-size: 11px; }
+
+/* client cards */
+.filter-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.filter-row .grow { flex: 1; }
+.search {
+  border: 1px solid var(--border-strong); border-radius: 8px; padding: 6px 11px; font-size: 12px;
+  background: #fff; color: var(--text); min-width: 190px;
+}
+.filter-pill { font-size: 11px; font-weight: 650; border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; color: var(--text-2); background: #fff; }
+.filter-pill.on { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
+.client-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 15px 16px; box-shadow: var(--shadow-sm); }
+.client-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.client-name { font-weight: 750; font-size: 13.5px; color: var(--text); }
+.client-meta { color: var(--muted); font-size: 11px; margin-top: 2px; }
+.eng-row {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin-top: 11px; padding: 10px 11px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-2);
+}
+.eng-row .eng-main { flex: 1; min-width: 170px; }
+.eng-fy { font-weight: 700; font-size: 12.5px; color: var(--text); }
+.eng-stats { color: var(--muted); font-size: 10.8px; margin-top: 2px; }
+.templates-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 5px; }
+.templates-list li { display: flex; justify-content: space-between; gap: 10px; font-size: 11.5px; border-bottom: 1px dashed var(--border); padding-bottom: 5px; color: var(--text-2); }
+.templates-list li span:last-child { color: var(--muted); font-family: var(--mono); font-size: 10.5px; }
+.principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+@media (max-width: 820px) { .principles { grid-template-columns: 1fr; } }
+.principle { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; }
+.principle b { display: block; font-size: 12px; margin-bottom: 2px; }
+.principle span { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+/* wizard */
+.steps { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.step-chip {
+  display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 650;
+  border: 1px solid var(--border); border-radius: 999px; padding: 5px 11px 5px 6px; background: #fff; color: var(--text-2);
+}
+.step-chip .n { width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; font-size: 10.5px; font-weight: 800; background: var(--surface-3); color: var(--text-2); }
+.step-chip.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+.step-chip.active .n { background: var(--primary); color: #fff; }
+.step-chip.done .n { background: var(--green); color: #fff; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .form-grid { grid-template-columns: 1fr; } }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field.full { grid-column: 1 / -1; }
+.field label { font-size: 10.5px; font-weight: 700; color: var(--text-2); letter-spacing: .02em; }
+.input, .select-mock {
+  border: 1px solid var(--border-strong); border-radius: 8px; padding: 8px 10px; font-size: 12.5px;
+  background: #fff; color: var(--text); min-height: 35px; display: flex; align-items: center; justify-content: space-between;
+}
+.input.filled { background: var(--surface-2); }
+.checkline { display: flex; gap: 9px; align-items: flex-start; font-size: 12px; color: var(--text-2); line-height: 1.5; margin-top: 9px; }
+.checkbox-mock {
+  width: 15px; height: 15px; border-radius: 4px; border: 1.5px solid var(--primary); flex: 0 0 15px; margin-top: 1px;
+  display: grid; place-items: center; font-size: 10px; color: #fff; background: var(--primary);
+}
+.checkbox-mock.empty { background: #fff; border-color: var(--border-strong); }
+.radio-line { display: flex; gap: 9px; align-items: flex-start; font-size: 12px; color: var(--text-2); line-height: 1.5; padding: 9px 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-2); margin-top: 8px; }
+.radio-line.on { border-color: var(--primary-border); background: #f4f9ff; }
+.radio-dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--primary); flex: 0 0 14px; margin-top: 1px; display: grid; place-items: center; }
+.radio-dot::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
+.radio-dot.off { border-color: var(--border-strong); }
+.radio-dot.off::after { display: none; }
+.help { font-size: 10.8px; color: var(--muted); line-height: 1.5; }
+.divider { height: 1px; background: var(--border); margin: 14px 0; }
+.wizard-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.foot-note { color: var(--muted); font-size: 11px; line-height: 1.5; }
+
+/* drop zone */
+.dropzone {
+  border: 1.5px dashed var(--primary-border); border-radius: 12px;
+  background: linear-gradient(180deg, #f6faff, #ffffff);
+  padding: 26px 20px; text-align: center;
+}
+.dropzone .up { width: 34px; height: 34px; margin: 0 auto 8px; border-radius: 10px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; font-size: 17px; font-weight: 800; }
+.dropzone .dz-title { font-weight: 750; font-size: 13.5px; color: var(--text); }
+.dropzone .dz-sub { color: var(--muted); font-size: 11.5px; margin-top: 4px; line-height: 1.55; }
+.dz-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 11px; }
+.formats { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-top: 11px; }
+.fmt { font-family: var(--mono); font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: var(--surface-3); border: 1px solid var(--border); color: var(--text-2); }
+
+/* file rows */
+.file-list { display: grid; gap: 7px; margin-top: 12px; }
+.file-row { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; padding: 9px 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-2); }
+.file-row .fmain { flex: 1; min-width: 210px; }
+.ftype { width: 40px; height: 30px; border-radius: 6px; display: grid; place-items: center; font-size: 8.5px; font-weight: 800; letter-spacing: .02em; color: #fff; background: #4b6591; flex: 0 0 40px; }
+.ftype.xlsx { background: #1f6f4a; } .ftype.csv { background: #2f6f8f; } .ftype.pdf { background: #9b2f2a; } .ftype.docx { background: #2b4f8f; } .ftype.pptx { background: #9a5a14; } .ftype.zip { background: #5b5f6e; } .ftype.xls { background: #7a5b3a; } .ftype.xlsm { background: #6b2f2f; }
+.fname { font-weight: 650; font-size: 12px; color: var(--text); }
+.fmeta { color: var(--muted); font-size: 10.5px; margin-top: 1px; }
+.fmeta .hash { font-family: var(--mono); }
+.fstatus { white-space: nowrap; }
+.dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; vertical-align: 1px; }
+.dot.green { background: var(--green); } .dot.amber { background: var(--amber); } .dot.red { background: #b42318; } .dot.blue { background: var(--primary); }
+
+/* datasets + mapping */
+.dataset-list { display: grid; gap: 7px; }
+.dataset {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px;
+  border: 1px solid var(--border); border-radius: 9px; background: var(--surface-2);
+}
+.dataset.sel { border-color: var(--primary); background: #f2f8ff; box-shadow: inset 3px 0 0 var(--primary); }
+.dataset .dname { font-weight: 700; font-size: 12px; color: var(--text); }
+.dataset .dsub { font-size: 10.6px; color: var(--muted); margin-top: 1px; }
+.kv { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 5px 12px; font-size: 12px; }
+.kv dt { color: var(--muted); font-weight: 600; }
+.kv dd { margin: 0; color: var(--text); }
+.table {
+  width: 100%; border-collapse: collapse; font-size: 11.5px; background: #fff;
+  border: 1px solid var(--border); border-radius: 9px; overflow: hidden;
+}
+.table th { text-align: left; font-size: 9.6px; letter-spacing: .05em; text-transform: uppercase; color: var(--text-2); background: var(--surface-2); padding: 7px 9px; border-bottom: 1px solid var(--border-strong); }
+.table td { padding: 7px 9px; border-bottom: 1px solid #e3edf8; vertical-align: top; color: var(--text-2); }
+.table tr:last-child td { border-bottom: 0; }
+.table td.strong { color: var(--text); font-weight: 650; }
+.table-wrap { overflow-x: auto; margin-top: 8px; }
+.check-list { display: grid; gap: 6px; margin-top: 8px; }
+.check-row { display: flex; align-items: flex-start; gap: 8px; font-size: 11.8px; color: var(--text-2); line-height: 1.5; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); }
+.check-row .ic { width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 800; flex: 0 0 17px; margin-top: 1px; }
+.ic.ok { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+.ic.warn { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+.ic.err { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+.callout { border: 1px solid #c3dbf5; background: #eef6ff; color: #1c3f6e; border-radius: 9px; padding: 9px 11px; font-size: 11.8px; line-height: 1.55; }
+.callout.amber { background: var(--amber-bg); border-color: var(--amber-border); color: #5f4a1f; }
+.callout.green { background: var(--green-bg); border-color: var(--green-border); color: #1f4e37; }
+.callout b { font-weight: 750; }
+.section-label { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 14px 0 5px; }
+.summary-row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 12px; }
+.summary-row:last-child { border-bottom: 0; }
+.summary-row .k { color: var(--muted); }
+.summary-row .v { color: var(--text); font-weight: 650; text-align: right; }
+.foot { margin-top: 18px; color: var(--muted); font-size: 10.8px; line-height: 1.6; text-align: center; }
+kbd { font-family: var(--mono); font-size: 10px; border: 1px solid var(--border-strong); border-radius: 4px; padding: 1px 4px; background: #fff; color: var(--text-2); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">A</div>
+    <div>
+      <div class="brand-title">Autonomous Audit Firm</div>
+      <div class="brand-sub">ASSURANCE WORKSPACE</div>
+    </div>
+  </div>
+  <span class="design-tag">Design preview · not implemented</span>
+  <div class="spacer"></div>
+  <span class="privacy">Local · Confidential</span>
+  <button class="btn ghost small" type="button" onclick="show('home')">Load demo engagement</button>
+  <button class="btn primary small" type="button" onclick="show('step1')">+ New engagement</button>
+</header>
+
+<div class="notice">
+  <b>Design preview only.</b> Static mockup for review — not connected to the app and changes no code. The live system at 127.0.0.1:8765 still uses synthetic data only. Every screen below is the proposed UI for <b>Clients &amp; Engagements</b> and the four-step <b>New engagement</b> wizard.
+</div>
+
+<nav class="screens" aria-label="Preview screens">
+  <button class="screen-tab active" data-screen="home" type="button" onclick="show('home')">1 · Homepage — Clients &amp; Engagements</button>
+  <button class="screen-tab" data-screen="step1" type="button" onclick="show('step1')">2 · Step 1 — Client &amp; acceptance</button>
+  <button class="screen-tab" data-screen="step2" type="button" onclick="show('step2')">3 · Step 2 — Upload client data</button>
+  <button class="screen-tab" data-screen="step3" type="button" onclick="show('step3')">4 · Step 3 — Map &amp; validate</button>
+  <button class="screen-tab" data-screen="step4" type="button" onclick="show('step4')">5 · Step 4 — Review &amp; start</button>
+</nav>
+
+<main class="wrap">
+
+  <!-- ============================== SCREEN 1: HOMEPAGE ============================== -->
+  <section class="screen active" id="screen-home">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Firm workspace</div>
+        <h1>Clients &amp; Engagements</h1>
+        <p class="sub">Choose a client or engagement to open the Partner Command Center, or start a new engagement by uploading the client's files. Everything stays on this computer.</p>
+      </div>
+      <div class="chips">
+        <span class="chip green">● Local only — no cloud, no external AI</span>
+        <span class="chip blue">Never signed by the system</span>
+      </div>
+    </div>
+
+    <div class="demo-banner">
+      <div>
+        <div class="chips" style="margin-bottom:4px"><span class="chip amber">DEMO</span><span class="chip">Synthetic data</span></div>
+        <div class="ttl">Northstar Precision Industries Ltd · FY2025</div>
+        <div class="sub">Complete demonstration engagement · 11/11 stages · 27 working papers · 20 deliverables · IFRS checklist (WP-22) not yet in full compliance</div>
+      </div>
+      <button class="btn primary" type="button" onclick="show('step4')">Open demo engagement →</button>
+    </div>
+
+    <div class="split">
+      <div>
+        <div class="filter-row">
+          <div class="eyebrow" style="margin:0">Clients (2)</div>
+          <div class="grow"></div>
+          <input class="search" type="text" placeholder="Search client or engagement…" aria-label="Search">
+          <span class="filter-pill on">All</span>
+          <span class="filter-pill">Active</span>
+          <span class="filter-pill">Archived</span>
+        </div>
+
+        <div class="card">
+          <div class="client-head">
+            <div>
+              <div class="client-name">Northstar Precision Industries Ltd <span class="chip amber" style="margin-left:5px">DEMO</span></div>
+              <div class="client-meta">Precision manufacturing · IFRS Accounting Standards · Engagements 1 · Latest FY2025</div>
+            </div>
+            <span class="chip">Synthetic</span>
+          </div>
+          <div class="eng-row">
+            <div class="eng-main">
+              <div class="eng-fy">FY2025 · year end 2025-12-31</div>
+              <div class="eng-stats">11/11 stages · 27 working papers · 20 deliverables · Updated 29 Dec 2026</div>
+            </div>
+            <span class="chip amber">Awaiting partner decision</span>
+            <button class="btn small" type="button">Open →</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="client-head">
+            <div>
+              <div class="client-name">Acme Manufacturing Ltd <span class="chip blue" style="margin-left:5px">REAL</span></div>
+              <div class="client-meta">Manufacturing · IFRS Accounting Standards · Engagements 1 · Latest FY2025</div>
+            </div>
+            <span class="chip blue">Local confidential</span>
+          </div>
+          <div class="eng-row">
+            <div class="eng-main">
+              <div class="eng-fy">FY2025 · year end 2025-12-31</div>
+              <div class="eng-stats">Draft setup · 22 files uploaded · 3 datasets mapped · 0 blocking issues</div>
+            </div>
+            <span class="chip blue">Setup in progress</span>
+            <button class="btn small" type="button" onclick="show('step3')">Continue setup →</button>
+          </div>
+          <div class="eng-stats" style="margin-top:8px">Files are stored on this computer only. Deleting the engagement removes its uploaded files and deliverables.</div>
+        </div>
+
+        <div class="principles">
+          <div class="principle"><b>Local &amp; confidential</b><span>Client files stay on 127.0.0.1. No cloud upload, no telemetry, no external AI or OCR service.</span></div>
+          <div class="principle"><b>Real client data — by your choice</b><span>Each engagement is marked DEMO (synthetic) or REAL (local confidential). The two cannot be mixed.</span></div>
+          <div class="principle"><b>The system never signs</b><span>Only a human engagement partner can record a decision at the L4 gate. Output is a draft working file, not a statutory audit report.</span></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-kicker">Before you start</div>
+          <div class="card-title">New client or engagement?</div>
+          <div class="card-sub" style="margin-top:6px">The four-step wizard collects the client and acceptance details, registers the uploaded files with SHA-256, maps the trial balance and ledger, and validates them before the engagement is created.</div>
+          <div style="margin-top:11px"><button class="btn primary" type="button" onclick="show('step1')">+ New engagement →</button></div>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">Data request templates</div>
+          <div class="card-title">Ask the client for the right files</div>
+          <div class="card-sub">Download the PBC template pack and send it to the client's finance team.</div>
+          <ul class="templates-list">
+            <li><span>Trial balance (TB)</span><span>.xlsx</span></li>
+            <li><span>General ledger / journal listing</span><span>.xlsx</span></li>
+            <li><span>AR aging and confirmations</span><span>.xlsx</span></li>
+            <li><span>PPE register and depreciation</span><span>.xlsx</span></li>
+            <li><span>Payroll register and headcount</span><span>.xlsx</span></li>
+            <li><span>Related party register</span><span>.xlsx</span></li>
+            <li><span>Bank statements and reconciliation</span><span>.xlsx / .pdf</span></li>
+          </ul>
+          <div style="margin-top:10px"><button class="btn small" type="button">Download template pack (.xlsx)</button></div>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">Privacy &amp; data</div>
+          <div class="card-title">What leaves this computer?</div>
+          <div class="card-sub" style="margin-top:5px"><b>Nothing.</b> Uploads go from the browser to 127.0.0.1 and are stored under <span class="mono" style="font-size:10.5px">data/uploads/</span>. Files are unencrypted at rest by default — use disk encryption and folder permissions on this machine. The preview is a demonstration workspace; it is not a statutory audit or a compliance certificate.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== SCREEN 2: STEP 1 ============================== -->
+  <section class="screen" id="screen-step1">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">New engagement · Step 1 of 4</div>
+        <h1>Client &amp; acceptance</h1>
+        <p class="sub">Who is the client, what period are we looking at, and are we allowed to take this on?</p>
+      </div>
+      <button class="btn ghost small" type="button" onclick="show('home')">← All engagements</button>
+    </div>
+
+    <div class="steps" aria-label="Wizard steps">
+      <span class="step-chip active"><span class="n">1</span>Client &amp; acceptance</span>
+      <span class="step-chip"><span class="n">2</span>Upload client data</span>
+      <span class="step-chip"><span class="n">3</span>Map &amp; validate</span>
+      <span class="step-chip"><span class="n">4</span>Review &amp; start</span>
+    </div>
+
+    <div class="split narrow-right">
+      <div class="card">
+        <div class="card-kicker">Client details</div>
+        <div class="form-grid" style="margin-top:8px">
+          <div class="field full">
+            <label>Client name</label>
+            <div class="input filled">Acme Manufacturing Ltd</div>
+          </div>
+          <div class="field">
+            <label>Registration / tax ID <span style="font-weight:500;color:var(--muted)">(optional)</span></label>
+            <div class="input filled">ACME-2025-0417</div>
+          </div>
+          <div class="field">
+            <label>Industry <span style="font-weight:500;color:var(--muted)">(optional)</span></label>
+            <div class="input filled">Manufacturing</div>
+          </div>
+          <div class="field">
+            <label>Financial year end</label>
+            <div class="input filled">2025-12-31</div>
+          </div>
+          <div class="field">
+            <label>Framework</label>
+            <div class="select-mock">IFRS Accounting Standards <span class="muted">▾</span></div>
+          </div>
+          <div class="field">
+            <label>Engagement partner (human)</label>
+            <div class="input filled">Malwin T'ng Ming Wei</div>
+          </div>
+          <div class="field">
+            <label>Engagement type</label>
+            <div class="select-mock">Annual audit (demonstration) <span class="muted">▾</span></div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="card-kicker">Acceptance &amp; independence</div>
+        <div class="checkline"><span class="checkbox-mock">✓</span><span>I have the right to process this client's data on this computer.</span></div>
+        <div class="checkline"><span class="checkbox-mock">✓</span><span>I understand this system is a demonstration workspace: it never signs and its output is not a statutory audit report.</span></div>
+        <div class="checkline"><span class="checkbox-mock">✓</span><span>I have considered client acceptance, independence and conflicts (documented in the file, not verified by the system).</span></div>
+        <div class="wizard-foot">
+          <span class="foot-note">Currency is not requested: all demonstration statements are presented in USD.</span>
+          <div style="display:flex;gap:8px">
+            <button class="btn ghost" type="button" onclick="show('home')">Cancel</button>
+            <button class="btn primary" type="button" onclick="show('step2')">Continue →</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-kicker">Data boundary</div>
+          <div class="card-title">Where will the files live?</div>
+          <div class="radio-line on"><span class="radio-dot"></span><div><b>Local confidential — real client data allowed</b><br><span class="help">Files are stored on this computer only. No cloud upload, no external AI, no telemetry.</span></div></div>
+          <div class="radio-line"><span class="radio-dot off"></span><div><b>Synthetic data only</b><br><span class="help">Use the scripted demonstration client (Northstar) with synthetic data.</span></div></div>
+          <div class="callout" style="margin-top:11px"><b>The system never signs.</b> The L4 human partner gate applies to every engagement. Real client data is processed locally and remains your responsibility.</div>
+        </div>
+        <div class="card">
+          <div class="card-kicker">What happens next</div>
+          <div class="card-title">Four steps, then the Command Center</div>
+          <div class="card-sub" style="margin-top:5px">1 Client &amp; acceptance → 2 Upload client data → 3 Map &amp; validate → 4 Review &amp; start. Creating the engagement only registers the files; the audit pipeline is run explicitly from the Command Center.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== SCREEN 3: STEP 2 ============================== -->
+  <section class="screen" id="screen-step2">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">New engagement · Step 2 of 4</div>
+        <h1>Upload client data</h1>
+        <p class="sub">Acme Manufacturing Ltd · FY2025 · IFRS Accounting Standards. Drop in the trial balance, ledger, supporting documents and the accounting package export.</p>
+      </div>
+      <button class="btn ghost small" type="button" onclick="show('home')">← All engagements</button>
+    </div>
+
+    <div class="steps">
+      <span class="step-chip done"><span class="n">✓</span>Client &amp; acceptance</span>
+      <span class="step-chip active"><span class="n">2</span>Upload client data</span>
+      <span class="step-chip"><span class="n">3</span>Map &amp; validate</span>
+      <span class="step-chip"><span class="n">4</span>Review &amp; start</span>
+    </div>
+
+    <div class="card">
+      <div class="dropzone">
+        <div class="up">⇧</div>
+        <div class="dz-title">Drop files or folders here, or <button class="btn small primary" type="button">Browse files…</button></div>
+        <div class="dz-sub">Structured data (CSV / XLSX / ZIP) drives the numbers. PDF, DOCX and PPTX are registered as evidence documents and their text is extracted for reading. Macros are never executed.</div>
+        <div class="formats">
+          <span class="fmt">CSV</span><span class="fmt">XLSX</span><span class="fmt">ZIP</span><span class="fmt">PDF</span><span class="fmt">DOCX</span><span class="fmt">PPTX</span><span class="fmt">TXT</span>
+        </div>
+        <div class="dz-actions">
+          <button class="btn small" type="button">Use sample data package</button>
+          <button class="btn small" type="button">Download blank templates</button>
+        </div>
+      </div>
+
+      <div class="chips" style="margin-top:12px">
+        <span class="chip blue">Max 50 MB per file</span>
+        <span class="chip blue">ZIP: ≤ 500 entries / ≤ 200 MB unpacked</span>
+        <span class="chip blue">Macros never executed</span>
+        <span class="chip blue">Magic-byte type check</span>
+        <span class="chip blue">SHA-256 for every file</span>
+        <span class="chip green">● Files stay on this computer</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <div>
+          <div class="card-kicker">Upload queue</div>
+          <div class="card-title">22 files · 112.6 MB · 20 ready · 1 evidence only · 1 rejected · 1 duplicate skipped</div>
+        </div>
+        <div class="chips"><span class="chip">Clear list</span><span class="chip blue">Client-side preview only</span></div>
+      </div>
+
+      <div class="file-list">
+        <div class="file-row"><span class="ftype xlsx">XLSX</span><div class="fmain"><div class="fname">TB_FY2025.xlsx</div><div class="fmeta">4.2 MB · SHA-256 <span class="hash">9f3a…c1e2</span> · Sheet "TB" · 148 rows × 9 cols</div></div><span class="fstatus chip green"><span class="dot green"></span>Ready</span></div>
+        <div class="file-row"><span class="ftype csv">CSV</span><div class="fmain"><div class="fname">GL_FY2025.csv</div><div class="fmeta">9.8 MB · SHA-256 <span class="hash">41c7…7be0</span> · 4,812 lines · encoding UTF-8</div></div><span class="fstatus chip green"><span class="dot green"></span>Ready</span></div>
+        <div class="file-row"><span class="ftype xlsx">XLSX</span><div class="fmain"><div class="fname">PPE_register.xlsx</div><div class="fmeta">0.3 MB · SHA-256 <span class="hash">a06d…31ff</span> · 24 assets</div></div><span class="fstatus chip green"><span class="dot green"></span>Ready</span></div>
+        <div class="file-row"><span class="ftype pdf">PDF</span><div class="fmain"><div class="fname">Board_minutes_Feb2026.pdf</div><div class="fmeta">0.4 MB · SHA-256 <span class="hash">2b77…9aa0</span> · 4 pages · text extracted (1,820 chars)</div></div><span class="fstatus chip blue"><span class="dot blue"></span>Text extracted</span></div>
+        <div class="file-row"><span class="ftype docx">DOCX</span><div class="fmain"><div class="fname">Accounting_policies.docx</div><div class="fmeta">0.2 MB · SHA-256 <span class="hash">c40e…1d27</span> · 12 pages · text extracted</div></div><span class="fstatus chip blue"><span class="dot blue"></span>Text extracted</span></div>
+        <div class="file-row"><span class="ftype pptx">PPTX</span><div class="fmain"><div class="fname">Interim_board_review.pptx</div><div class="fmeta">1.1 MB · SHA-256 <span class="hash">7c10…44fe</span> · 8 slides · speaker notes included</div></div><span class="fstatus chip blue"><span class="dot blue"></span>Text extracted</span></div>
+        <div class="file-row"><span class="ftype zip">ZIP</span><div class="fmain"><div class="fname">accounting_package_export.zip</div><div class="fmeta">41.0 MB · SHA-256 <span class="hash">e5d2…08b1</span> · 31 files unpacked → added below as individual uploads</div></div><span class="fstatus chip green"><span class="dot green"></span>Unpacked</span></div>
+        <div class="file-row"><span class="ftype pdf">PDF</span><div class="fmain"><div class="fname">Scanned_contracts.pdf</div><div class="fmeta">12.0 MB · SHA-256 <span class="hash">1ad9…77c3</span> · no text layer — registered as evidence only (OCR not supported)</div></div><span class="fstatus chip amber"><span class="dot amber"></span>Evidence only</span></div>
+        <div class="file-row"><span class="ftype xls">XLS</span><div class="fmain"><div class="fname">Legacy_ledger.xls</div><div class="fmeta">2.1 MB · SHA-256 <span class="hash">77a1…b0c4</span> · legacy format not supported — save as .xlsx and re-upload</div></div><span class="fstatus chip amber"><span class="dot amber"></span>Unsupported</span></div>
+        <div class="file-row"><span class="ftype xlsm">XLSM</span><div class="fmain"><div class="fname">Macros_pack.xlsm</div><div class="fmeta">0.9 MB · SHA-256 <span class="hash">0e5b…d912</span> · contains macros — <b>macros are never executed</b>; remove macros and re-upload as .xlsx</div></div><span class="fstatus chip red"><span class="dot red"></span>Rejected</span></div>
+      </div>
+
+      <div class="wizard-foot">
+        <span class="foot-note">Duplicate check: 1 file already uploaded (same SHA-256) was skipped. Rejected files must be removed before Continue.</span>
+        <div style="display:flex;gap:8px">
+          <button class="btn ghost" type="button" onclick="show('step1')">← Back</button>
+          <button class="btn" type="button">Save draft</button>
+          <button class="btn primary" type="button" onclick="show('step3')">Continue →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== SCREEN 4: STEP 3 ============================== -->
+  <section class="screen" id="screen-step3">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">New engagement · Step 3 of 4</div>
+        <h1>Map &amp; validate</h1>
+        <p class="sub">Point the uploaded columns at the audit fields. Validation runs locally; blocking issues must be fixed before the engagement can start.</p>
+      </div>
+      <button class="btn ghost small" type="button" onclick="show('home')">← All engagements</button>
+    </div>
+
+    <div class="steps">
+      <span class="step-chip done"><span class="n">✓</span>Client &amp; acceptance</span>
+      <span class="step-chip done"><span class="n">✓</span>Upload client data</span>
+      <span class="step-chip active"><span class="n">3</span>Map &amp; validate</span>
+      <span class="step-chip"><span class="n">4</span>Review &amp; start</span>
+    </div>
+
+    <div class="split">
+      <div>
+        <div class="card">
+          <div class="card-kicker">Datasets</div>
+          <div class="card-title">3 mapped · 1 evidence only · 2 not used</div>
+          <div class="dataset-list" style="margin-top:9px">
+            <div class="dataset sel"><div><div class="dname">Trial balance</div><div class="dsub">TB_FY2025.xlsx · Sheet "TB" · 148 rows</div></div><span class="chip green">Mapped</span></div>
+            <div class="dataset"><div><div class="dname">General ledger / journal</div><div class="dsub">GL_FY2025.csv · 4,812 lines</div></div><span class="chip green">Mapped</span></div>
+            <div class="dataset"><div><div class="dname">PPE register</div><div class="dsub">PPE_register.xlsx · 24 assets</div></div><span class="chip green">Mapped</span></div>
+            <div class="dataset"><div><div class="dname">Bank statements</div><div class="dsub">Bank_statement.pdf</div></div><span class="chip amber">Evidence only</span></div>
+            <div class="dataset"><div><div class="dname">AR aging</div><div class="dsub">No file uploaded</div></div><span class="chip">Not used</span></div>
+            <div class="dataset"><div><div class="dname">Payroll register</div><div class="dsub">No file uploaded</div></div><span class="chip">Not used</span></div>
+          </div>
+          <div class="callout" style="margin-top:11px">Only upload what the client gave you. A missing dataset is recorded as <b>Not used</b> in the audit trail — nothing is fabricated.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">Validation</div>
+          <div class="card-title">0 blocking · 4 warnings · 1 acknowledged</div>
+          <div class="check-list" style="margin-top:8px">
+            <div class="check-row"><span class="ic ok">✓</span><div><b>Trial balance balances:</b> Σ debit = Σ credit = 14,200,000.00</div></div>
+            <div class="check-row"><span class="ic ok">✓</span><div><b>All 148 accounts mapped</b> to statement captions; no unmapped accounts.</div></div>
+            <div class="check-row"><span class="ic ok">✓</span><div><b>TB ↔ GL tie-out:</b> 0 difference on all mapped accounts.</div></div>
+            <div class="check-row"><span class="ic warn">!</span><div><b>GL dates after year end:</b> 12 lines dated January 2026 — kept as subsequent-period items and listed for the audit team.</div></div>
+            <div class="check-row"><span class="ic warn">!</span><div><b>Duplicate voucher reference:</b> 4 groups of entries share date, reference and amount — flagged for review.</div></div>
+            <div class="check-row"><span class="ic warn">!</span><div><b>Prior-year comparatives:</b> no FY2024 TB uploaded — comparative checking will be limited.</div></div>
+            <div class="check-row"><span class="ic warn">!</span><div><b>Scanned PDF without text layer:</b> 1 file registered as evidence only (no OCR).</div></div>
+          </div>
+          <div class="callout green" style="margin-top:10px"><b>0 blocking issues.</b> Warnings can be acknowledged and are recorded in the audit trail. The <b>Continue</b> button stays disabled while any blocking issue remains.</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-kicker">Column mapping · Trial balance</div>
+          <div class="card-title">TB_FY2025.xlsx · Sheet "TB"</div>
+          <div class="card-sub">Auto-detected from headers; adjust any match with the dropdowns. Save as a reusable mapping profile for this client.</div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Source column</th><th>Maps to</th><th>Sample</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">Acct Code</td><td class="strong">Account code</td><td class="mono">1000</td></tr>
+                <tr><td class="mono">Account Description</td><td class="strong">Account name</td><td>Cash and cash equivalents</td></tr>
+                <tr><td class="mono">Dr</td><td class="strong">Debit</td><td class="mono">2,335,000.00</td></tr>
+                <tr><td class="mono">Cr</td><td class="strong">Credit</td><td class="mono">0.00</td></tr>
+                <tr><td class="mono">YTD Balance</td><td class="strong">Signed balance (optional)</td><td class="mono">2,335,000.00</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="section-label">Preview · first 3 of 148 rows</div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Code</th><th>Account</th><th>Debit</th><th>Credit</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">1000</td><td>Cash and cash equivalents</td><td class="mono">2,335,000.00</td><td class="mono">0.00</td></tr>
+                <tr><td class="mono">1100</td><td>Trade receivables</td><td class="mono">4,200,000.00</td><td class="mono">0.00</td></tr>
+                <tr><td class="mono">1200</td><td>Inventories</td><td class="mono">2,015,000.00</td><td class="mono">0.00</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="chips" style="margin-top:10px"><span class="chip blue">Auto-detect headers</span><span class="chip">Download blank template</span><span class="chip">Download filled example</span><span class="chip">Save mapping profile…</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">Lightweight option</div>
+          <div class="card-title">Only evidence documents?</div>
+          <div class="card-sub" style="margin-top:5px">If no trial balance is available, choose <b>Lightweight mode — evidence only</b> to register documents and start without structured data. Numerical audit stages stay disabled and clearly labelled. <button class="btn link small" type="button">Switch to lightweight mode</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wizard-foot">
+      <span class="foot-note">Mapping profiles and validation results are stored with the draft and become part of the engagement file.</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn ghost" type="button" onclick="show('step2')">← Back</button>
+        <button class="btn" type="button">Save draft</button>
+        <button class="btn primary" type="button" onclick="show('step4')">Continue →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== SCREEN 5: STEP 4 ============================== -->
+  <section class="screen" id="screen-step4">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">New engagement · Step 4 of 4</div>
+        <h1>Review &amp; start</h1>
+        <p class="sub">Check the summary, confirm the three statements below, then create the engagement. Nothing is signed and the audit stages are not run automatically.</p>
+      </div>
+      <button class="btn ghost small" type="button" onclick="show('home')">← All engagements</button>
+    </div>
+
+    <div class="steps">
+      <span class="step-chip done"><span class="n">✓</span>Client &amp; acceptance</span>
+      <span class="step-chip done"><span class="n">✓</span>Upload client data</span>
+      <span class="step-chip done"><span class="n">✓</span>Map &amp; validate</span>
+      <span class="step-chip active"><span class="n">4</span>Review &amp; start</span>
+    </div>
+
+    <div class="split even">
+      <div>
+        <div class="card">
+          <div class="card-kicker">Engagement</div>
+          <div class="card-title">Acme Manufacturing Ltd</div>
+          <div style="margin-top:9px">
+            <div class="summary-row"><span class="k">Financial year end</span><span class="v">2025-12-31</span></div>
+            <div class="summary-row"><span class="k">Framework</span><span class="v">IFRS Accounting Standards</span></div>
+            <div class="summary-row"><span class="k">Engagement partner (human)</span><span class="v">Malwin T'ng Ming Wei</span></div>
+            <div class="summary-row"><span class="k">Engagement type</span><span class="v">Annual audit (demonstration)</span></div>
+            <div class="summary-row"><span class="k">Data mode</span><span class="v">Local confidential — real client data allowed</span></div>
+            <div class="summary-row"><span class="k">Storage</span><span class="v">This computer only · data/uploads/engagement_&lt;id&gt;/</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">Files (22 registered)</div>
+          <div class="card-title">9 structured · 7 evidence documents · 6 unpacked from ZIP</div>
+          <div class="chips" style="margin-top:9px">
+            <span class="chip blue">XLSX · TB_FY2025.xlsx</span><span class="chip blue">CSV · GL_FY2025.csv</span><span class="chip blue">XLSX · PPE_register.xlsx</span>
+            <span class="chip">PDF · Board_minutes_Feb2026.pdf</span><span class="chip">DOCX · Accounting_policies.docx</span><span class="chip">PPTX · Interim_board_review.pptx</span>
+            <span class="chip">PDF · Bank_statement.pdf</span><span class="chip amber">PDF · Scanned_contracts.pdf (evidence only)</span>
+          </div>
+          <div class="card-sub" style="margin-top:9px">Every file has a 64-character SHA-256 hash recorded at upload. The rejected macro file and the unsupported .xls file were not included.</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-kicker">Validation</div>
+          <div class="card-title">Ready to start</div>
+          <div class="check-list" style="margin-top:8px">
+            <div class="check-row"><span class="ic ok">✓</span><div><b>0 blocking issues</b> · 4 warnings acknowledged and recorded</div></div>
+            <div class="check-row"><span class="ic ok">✓</span><div><b>Trial balance</b> mapped · balanced (Σ Dr = Σ Cr = 14,200,000.00)</div></div>
+            <div class="check-row"><span class="ic ok">✓</span><div><b>General ledger</b> mapped · 4,812 lines · ties to TB (0 difference)</div></div>
+            <div class="check-row"><span class="ic ok">✓</span><div><b>PPE register</b> mapped · 24 assets</div></div>
+            <div class="check-row"><span class="ic warn">!</span><div><b>2 datasets not used</b> · 1 scanned PDF evidence only (noted)</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">Before you start — all required</div>
+          <div class="checkline"><span class="checkbox-mock">✓</span><span>I understand the system never signs and this file is not a statutory audit report or a compliance certificate.</span></div>
+          <div class="checkline"><span class="checkbox-mock">✓</span><span>I confirm I may store this client's data locally on this computer.</span></div>
+          <div class="checkline"><span class="checkbox-mock">✓</span><span>I understand files are stored unencrypted in data/ by default.</span></div>
+          <div class="wizard-foot">
+            <button class="btn ghost" type="button" onclick="show('step3')">← Back</button>
+            <button class="btn primary" type="button" onclick="show('home')">Create &amp; open engagement →</button>
+          </div>
+        </div>
+
+        <div class="callout"><b>After you click:</b> the engagement is created with status <b>seeded</b>; 22 files and their SHA-256 hashes are registered; an audit-log entry records the creation. The Partner Command Center opens — run the audit stages when you are ready. The system never signs.</div>
+      </div>
+    </div>
+
+    <p class="foot">Design preview only — static mockup, not implemented. Full specification: <span class="mono">docs/design/entry-homepage-upload.md</span>. Current live app: <span class="mono">http://127.0.0.1:8765/</span> (synthetic data only).</p>
+  </section>
+
+</main>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.screen').forEach(function (el) { el.classList.toggle('active', el.id === 'screen-' + id); });
+  document.querySelectorAll('.screen-tab').forEach(function (el) { el.classList.toggle('active', el.getAttribute('data-screen') === id); });
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: BUSL-1.1 -->
+<!-- Copyright (c) 2027 Malwin T'ng Ming Wei -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Clients &amp; Engagements · Autonomous Audit Firm</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Cpath d='M16 46 25 16h6l9 30h-6l-2-7H24l-2 7zm9-12h5l-2.5-9z' fill='%23ffffff'/%3E%3Ccircle cx='46' cy='22' r='5' fill='%2393c5fd'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/home.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="30" height="30"><rect width="32" height="32" rx="8" fill="#1d4ed8"/><path d="M9 23 14.4 9h3.2L23 23h-3.4l-.9-2.9h-5L12.8 23H9zm4.6-5.6h3.7L15.4 11l-1.8 6.4z" fill="#fff"/><circle cx="24" cy="9" r="2.4" fill="#93c5fd"/></svg>
+      </div>
+      <div>
+        <div class="brand-title">Autonomous Audit Firm</div>
+        <div class="brand-sub">Assurance workspace</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-ghost" id="btn-privacy" type="button">Local · Confidential</button>
+      <a class="btn btn-ghost" href="/workspace">Open workspace</a>
+      <button class="btn btn-ghost" id="btn-load-demo" type="button">Load demo engagement</button>
+      <button class="btn btn-primary" id="btn-new" type="button">+ New engagement</button>
+    </div>
+  </header>
+
+  <main class="wrap" id="home-view">
+    <div class="hero-row">
+      <div>
+        <h1>Clients &amp; Engagements</h1>
+        <p class="sub">Your firm's engagements, client files and data requests. <span class="muted">Nothing leaves this computer.</span></p>
+      </div>
+      <div class="local-badge" title="Files stay on this computer. Nothing is uploaded to the cloud.">● Local · Confidential</div>
+    </div>
+
+    <div id="demo-banner"></div>
+    <div class="demo-boundary"><strong>ISA-mapped synthetic demonstration</strong> — IFRS Accounting Standards + ISAs · 43 working papers · 179 procedures · evidence-linked and reproducible · <strong>not an audit opinion, not a compliance certification</strong>.</div>
+    <div class="demo-boundary"><strong>Real-data uploads</strong> — local intake register and shadow-audit analytics from the uploaded files (multi-sheet workbooks, management-accounts agreement, prior-period comparative and derived cash flow statement, supporting datasets, key figures, materiality, TB-GL tie-out, journal-entry analytics, MUS sampling, exception candidates, data-driven analytical workpapers, risks, data requests, review checks) · <strong>not an audit opinion, not a statutory audit file, not signed</strong>.</div>
+
+    <div class="toolbar">
+      <div class="strong" id="clients-count">Clients</div>
+      <div class="toolbar-right">
+        <input id="home-search" class="input" type="search" placeholder="Search client, engagement or year end…" aria-label="Search">
+        <select id="home-filter" class="input" aria-label="Filter">
+          <option value="all">All</option>
+          <option value="active">Active</option>
+          <option value="registered">Registered</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="client-grid" class="client-grid"></div>
+    <div id="drafts-section"></div>
+
+    <section class="bottom-grid">
+      <div class="card">
+        <div class="card-kicker">NEW CLIENT?</div>
+        <h3>Start with the 4-step new engagement wizard</h3>
+        <p class="muted">Client &amp; acceptance → Upload client data → Map &amp; validate → Review &amp; start. Files are stored locally under <code>data/uploads/</code>.</p>
+        <button class="btn btn-primary" id="btn-new-2" type="button">+ New engagement →</button>
+      </div>
+      <div class="card">
+        <div class="card-kicker">DATA REQUEST TEMPLATES</div>
+        <h3>PBC templates to send to the client</h3>
+        <p class="muted">Trial balance · General ledger · AR ageing · PPE register · Payroll · Related parties</p>
+        <a class="btn btn-ghost" href="/api/entry/templates/pbc-pack" download>Download template pack (.zip)</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================ Wizard ============================ -->
+  <main class="wrap hidden" id="wizard-view">
+    <div class="wizard-head">
+      <button class="btn btn-ghost" id="btn-wizard-back-home" type="button">← All engagements</button>
+      <div>
+        <h1 id="wizard-title">New engagement</h1>
+        <p class="sub" id="wizard-sub">Local confidential — files stay on this computer.</p>
+      </div>
+      <div class="step-label" id="step-label">Step 1 of 4</div>
+    </div>
+    <ol class="steps" id="steps">
+      <li data-step="1"><span>1</span> Client &amp; acceptance</li>
+      <li data-step="2"><span>2</span> Upload client data</li>
+      <li data-step="3"><span>3</span> Map &amp; validate</li>
+      <li data-step="4"><span>4</span> Review &amp; start</li>
+    </ol>
+    <div id="wizard-body"></div>
+  </main>
+
+  <!-- drawers / modals -->
+  <div class="backdrop hidden" id="backdrop"></div>
+  <aside class="drawer hidden" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <div class="eyebrow" id="drawer-eyebrow"></div>
+        <h2 id="drawer-title"></h2>
+      </div>
+      <button class="close" id="drawer-close" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+  <div class="toast-wrap" id="toasts"></div>
+
+  <script src="/home.js"></script>
+</body>
+</html>
